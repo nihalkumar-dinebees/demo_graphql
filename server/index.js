@@ -2,12 +2,15 @@ const express = require("express");
 const { graphqlHTTP } = require("express-graphql");
 const { buildSchema } = require("graphql");
 const cors = require("cors");
-const path = require('path');
+const path = require("path");
 
 const app = express();
 app.use(cors());
 
-// Schema
+// ✅ Use dynamic PORT for deployment
+const PORT = process.env.PORT || 4000;
+
+// ✅ GraphQL schema
 const schema = buildSchema(`
   type User {
     name: String
@@ -23,10 +26,10 @@ const schema = buildSchema(`
   }
 `);
 
-// Dummy in-memory data
+// ✅ Dummy in-memory data
 let users = [];
 
-// Resolvers
+// ✅ Resolvers
 const root = {
   users: () => users,
   addUser: ({ name, email }) => {
@@ -36,7 +39,7 @@ const root = {
   },
 };
 
-// Middleware
+// ✅ GraphQL endpoint
 app.use(
   "/graphql",
   graphqlHTTP({
@@ -46,8 +49,10 @@ app.use(
   })
 );
 
-// Serve frontend form
-app.use('/', express.static(path.join(__dirname, 'public')));
+// ✅ Optional: serve static frontend if needed
+app.use("/", express.static(path.join(__dirname, "public")));
 
-const PORT = 4000;
-app.listen(PORT, () => console.log(`🚀 GraphQL running on http://localhost:${PORT}/graphql`));
+// ✅ Start server
+app.listen(PORT, () => {
+  console.log(`🚀 GraphQL running on http://localhost:${PORT}/graphql`);
+});
